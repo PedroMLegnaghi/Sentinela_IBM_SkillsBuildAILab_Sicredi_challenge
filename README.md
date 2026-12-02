@@ -1,103 +1,106 @@
-# Sentinela — agente antifraude para compras com cartão
+# Sentinela — anti-fraud agent for card purchases
 
-**Desafio Sicredi · IBM SkillsBuild AI Experiential Learning Lab · time Loucurada pela IDE II**
+**Sicredi Challenge · IBM SkillsBuild AI Experiential Learning Lab · team Loucurada pela IDE II**
 
-O Sentinela acompanha cada compra com cartão do começo ao fim:
+Sentinela follows every card purchase from start to finish:
 
-1. **Decide na hora.** Calcula 9 sinais de alerta e uma nota de risco de 0 a 100 com uma
-   regressão logística. Em cerca de 1,5 ms, aprova, pede confirmação ao associado ou bloqueia.
-2. **Audita em paralelo com IA.** Um agente no **IBM watsonx.ai** (IBM Granite) investiga a mesma
-   compra com 5 ferramentas e dá uma segunda opinião, sem mudar nem atrasar a decisão.
-3. **Conversa com o associado.** No app, o associado recebe o aviso "Foi você?" redigido pelo
-   Granite, responde em um toque, contesta compras e tira dúvidas num chat.
-4. **Deixa as pessoas no controle.** O auditor da agência revisa a fila e pode bloquear; o
-   gerente mede o acerto do modelo; a matriz compara as agências.
-5. **Aprende com o retorno.** Cada resposta do associado vira um rótulo guardado para retreino.
+1. **Decides on the spot.** It computes 9 warning signals and a 0–100 risk score with a logistic
+   regression. In about 1.5 ms, it approves, asks the member to confirm, or blocks.
+2. **Audits in parallel with AI.** An agent on **IBM watsonx.ai** (IBM Granite) investigates the
+   same purchase with 5 tools and gives a second opinion, without changing or delaying the decision.
+3. **Talks to the member.** In the app, the member gets a "Was it you?" alert written by Granite,
+   answers with one tap, disputes purchases and asks questions in a chat.
+4. **Keeps people in control.** The branch auditor reviews the queue and can block; the branch
+   manager measures how accurate the model is; headquarters compares the branches.
+5. **Learns from feedback.** Every member answer becomes a label stored for retraining.
 
-![Jornada do associado: início, compra suspeita, aviso "Foi você?" e compra bloqueada](docs/imagens/telas/jornada-associado.png)
+A **member** (*associado*) is a Sicredi customer who is also a co-owner of the cooperative. The
+app screens and texts are in Brazilian Portuguese.
 
-## Resultados em março de 2025
+![Member journey: home screen, suspicious purchase, "Was it you?" alert and blocked purchase](docs/imagens/telas/jornada-associado.png)
 
-O modelo foi treinado com janeiro e fevereiro e testado em março, um mês que ele não viu.
+## Results in March 2025
 
-| Indicador | Sentinela |
+The model was trained on January and February and tested on March, a month it never saw.
+
+| Indicator | Sentinela |
 | --- | --- |
-| Fraudes bloqueadas | **54 de 54** |
-| Compras legítimas bloqueadas | **0** |
-| Pedidos de confirmação | 159 (1,2% das compras) |
-| Valor das compras fraudulentas barradas | R$ 13.490,70 (R$ 13.331,70 líquidos, descontado R$ 1,00 por confirmação) |
-| Tempo de decisão | cerca de 1,5 ms |
+| Frauds blocked | **54 of 54** |
+| Legitimate purchases blocked | **0** |
+| Confirmation requests | 159 (1.2% of purchases) |
+| Value of fraudulent purchases stopped | R$ 13,490.70 (R$ 13,331.70 net, after R$ 1.00 per confirmation) |
+| Decision time | about 1.5 ms |
 
-> **Limites.** O modelo treinou com só 92 fraudes. A base é 100% sintética e muito separável:
-> o modelo acerta tudo em março por isso, não por ser excepcional. Com dados reais, os números
-> seriam menores. Detalhes na seção [Limites e próximos passos](#13-limites-e-próximos-passos).
+> **Limits.** The model was trained on only 92 frauds. The dataset is 100% synthetic and highly
+> separable: that is why the model gets everything right in March, not because it is exceptional.
+> With real data, the numbers would be lower. Details in [Limits and next steps](#13-limits-and-next-steps).
 
-## Veja funcionando
+## See it working
 
-| Fila da agência e painel da compra (auditor) | Painel da matriz (todas as agências) |
+| Branch queue and purchase panel (auditor) | Headquarters panel (all branches) |
 | --- | --- |
-| ![Fila da agência com o painel da compra e a auditoria do watsonx.ai](docs/imagens/telas/08-filial-fila.png) | ![Painel da matriz com o consolidado e a comparação entre agências](docs/imagens/telas/11-matriz-painel.png) |
+| ![Branch queue with the purchase panel and the watsonx.ai audit](docs/imagens/telas/08-filial-fila.png) | ![Headquarters panel with the consolidated numbers and the branch comparison](docs/imagens/telas/11-matriz-painel.png) |
 
-## Como rodar em 3 passos
+## Run it in 3 steps
 
-Pré-requisitos: Python 3.14 e Node 22. Os dados sintéticos da Sicredi já vêm em `data/`.
+Requirements: Python 3.14 and Node 22. Sicredi's synthetic data already ships in `data/`.
 
 ```bash
-# 1. API (na raiz do projeto)
+# 1. API (at the project root)
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt -r requirements-dev.txt
-uvicorn src.api.app:app --port 8000                    # documentação em http://localhost:8000/docs
+uvicorn src.api.app:app --port 8000                    # docs at http://localhost:8000/docs
 
-# 2. Site (em outro terminal)
+# 2. Website (in another terminal)
 cd web && npm install && npm run dev                   # http://localhost:3000
 
-# 3. Abra http://localhost:3000, escolha um perfil e clique em "Entrar"
+# 3. Open http://localhost:3000, pick a profile and click "Entrar" (Sign in)
 ```
 
-O IBM watsonx.ai é opcional. Para ligá-lo, copie `.env.example` para `.env` e preencha as
-credenciais (detalhes na [seção 10](#10-como-rodar-em-detalhes)). Sem elas, a auditoria e as
-mensagens usam um modo local e todo o resto funciona igual.
+IBM watsonx.ai is optional. To turn it on, copy `.env.example` to `.env` and fill in the
+credentials (details in [section 10](#10-running-it-in-detail)). Without them, the audit and the
+messages use a local mode and everything else works the same.
 
 ---
 
-# Manual completo
+# Full manual
 
-Do macro ao micro: o que o sistema faz, como as partes se comunicam, cada fluxo, os dados, o
-modelo de machine learning e como tudo é testado.
+From the big picture to the details: what the system does, how the parts talk to each other,
+each flow, the data, the machine learning model and how everything is tested.
 
-1. [Visão geral](#1-visão-geral)
-2. [Arquitetura](#2-arquitetura)
-3. [Fluxos](#3-fluxos)
-4. [As áreas do site](#4-as-áreas-do-site)
-5. [Os dados](#5-os-dados)
+1. [Overview](#1-overview)
+2. [Architecture](#2-architecture)
+3. [Flows](#3-flows)
+4. [The areas of the website](#4-the-areas-of-the-website)
+5. [The data](#5-the-data)
 6. [Machine learning](#6-machine-learning)
-7. [A auditoria por IA](#7-a-auditoria-por-ia)
+7. [The AI audit](#7-the-ai-audit)
 8. [API](#8-api)
-9. [Privacidade e segurança](#9-privacidade-e-segurança)
-10. [Como rodar em detalhes](#10-como-rodar-em-detalhes)
-11. [Qualidade e testes](#11-qualidade-e-testes)
-12. [Como usamos o IBM Bob](#12-como-usamos-o-ibm-bob)
-13. [Limites e próximos passos](#13-limites-e-próximos-passos)
-14. [Mapa da documentação](#14-mapa-da-documentação)
+9. [Privacy and security](#9-privacy-and-security)
+10. [Running it in detail](#10-running-it-in-detail)
+11. [Quality and tests](#11-quality-and-tests)
+12. [How we used IBM Bob](#12-how-we-used-ibm-bob)
+13. [Limits and next steps](#13-limits-and-next-steps)
+14. [Documentation map](#14-documentation-map)
 
 ---
 
-## 1. Visão geral
+## 1. Overview
 
-### O problema
+### The problem
 
-Fraude em compras com cartão custa caro duas vezes: no dinheiro perdido e na confiança do
-associado, que também se frustra quando uma compra legítima é negada. O desafio pede para
-**prever e intervir**: decidir antes de a compra terminar e agir junto do associado.
+Card fraud costs twice: in lost money and in the trust of the member, who is also frustrated when
+a legitimate purchase is declined. The challenge asks us to **predict and intervene**: decide
+before the purchase completes and act together with the member.
 
-### Quem usa o Sentinela
+### Who uses Sentinela
 
 ```mermaid
 flowchart LR
-    ASS(["👤 Associado<br/>faz a compra, responde ao aviso,<br/>contesta e conversa no chat"])
-    AUD(["🔎 Auditor da agência<br/>revisa a fila da agência<br/>e pode bloquear"])
-    GER(["📊 Gerente da agência<br/>acompanha o acerto do modelo<br/>e a equipe"])
-    MAT(["🏢 Matriz<br/>compara as agências e vê o<br/>modelo em toda a base"])
+    ASS(["👤 Member<br/>makes the purchase, answers the alert,<br/>disputes and chats"])
+    AUD(["🔎 Branch auditor<br/>reviews the branch queue<br/>and can block"])
+    GER(["📊 Branch manager<br/>tracks model accuracy<br/>and the team"])
+    MAT(["🏢 Headquarters<br/>compares branches and sees<br/>the model on the whole dataset"])
     S{{"Sentinela"}}
     ASS <--> S
     AUD <--> S
@@ -105,55 +108,55 @@ flowchart LR
     MAT <--> S
 ```
 
-Cada perfil entra pela mesma tela de login simulado e vê só o que precisa:
+Every profile signs in through the same simulated login screen and sees only what it needs:
 
-![Tela de entrada com todos os perfis: associados, auditores, gerentes e matriz](docs/imagens/telas/01-entrar.png)
+![Sign-in screen with every profile: members, auditors, managers and headquarters](docs/imagens/telas/01-entrar.png)
 
-### O ciclo completo de uma compra
+### The full cycle of a purchase
 
 ```mermaid
 flowchart TD
-    C["🛒 Compra"] --> D["⚡ Decisão na hora<br/>9 sinais + nota 0–100"]
-    D -->|aprovar| OK["✅ Aprovada"]
-    D -->|pedir confirmação<br/>ou bloquear| AV["📱 Aviso 'Foi você?'"]
-    D -. em paralelo .-> IA["🤖 Auditoria no watsonx.ai"]
-    AV --> R{"Resposta do<br/>associado"}
-    R -->|"fui eu"| OK
-    R -->|"não fui eu"| BL["⛔ Bloqueada"]
-    IA --> FILA["🔎 Fila da agência"]
+    C["🛒 Purchase"] --> D["⚡ Decision on the spot<br/>9 signals + 0–100 score"]
+    D -->|approve| OK["✅ Approved"]
+    D -->|ask for confirmation<br/>or block| AV["📱 'Was it you?' alert"]
+    D -. in parallel .-> IA["🤖 Audit on watsonx.ai"]
+    AV --> R{"Member's<br/>answer"}
+    R -->|"it was me"| OK
+    R -->|"it wasn't me"| BL["⛔ Blocked"]
+    IA --> FILA["🔎 Branch queue"]
     BL --> FILA
-    R --> ROT["🏷️ Rótulo para retreino"]
-    FILA --> PAIN["📊 Gerente e matriz"]
+    R --> ROT["🏷️ Label for retraining"]
+    FILA --> PAIN["📊 Manager and headquarters"]
 ```
 
 ---
 
-## 2. Arquitetura
+## 2. Architecture
 
-Tudo roda na máquina de quem usa, com dados sintéticos. Só três coisas saem para o IBM
-watsonx.ai, sempre sem identificadores: a auditoria da decisão, a redação do aviso ao associado e
-as respostas do chat.
+Everything runs on the user's machine, with synthetic data. Only three things go out to IBM
+watsonx.ai, always without identifiers: the audit of the decision, the wording of the member alert
+and the chat answers.
 
-### 2.1 Contêineres
+### 2.1 Containers
 
 ```mermaid
 flowchart TB
-    PES["Pelo navegador:<br/>👤 Associado<br/>🔎 Auditor<br/>📊 Gerente<br/>🏢 Matriz"]
-    AUT["💳 Autorizador de cartões<br/>simulado"]
+    PES["In the browser:<br/>👤 Member<br/>🔎 Auditor<br/>📊 Manager<br/>🏢 Headquarters"]
+    AUT["💳 Card authorizer<br/>simulated"]
 
-    subgraph Local["💻 Na máquina (localhost)"]
-        SITE["🖥️ Site · web/<br/>Next.js · porta 3000"]
-        API["⚙️ API · src/api/<br/>FastAPI · porta 8000"]
-        subgraph Compra["A cada compra"]
-            NUC["⚡ Decisão na hora<br/>src/agente.py"]
-            AUDI["🤖 Auditoria da IA<br/>src/auditoria/"]
-            CAN["📱 Aviso e chat<br/>src/associado/"]
+    subgraph Local["💻 On the machine (localhost)"]
+        SITE["🖥️ Website · web/<br/>Next.js · port 3000"]
+        API["⚙️ API · src/api/<br/>FastAPI · port 8000"]
+        subgraph Compra["On every purchase"]
+            NUC["⚡ Decision on the spot<br/>src/agente.py"]
+            AUDI["🤖 AI audit<br/>src/auditoria/"]
+            CAN["📱 Alert and chat<br/>src/associado/"]
         end
-        REG["📋 Regras das áreas<br/>src/aplicacao/<br/>src/dominio/"]
-        subgraph Dados["Dados"]
-            MOD[("modelos/<br/>modelo treinado")]
-            MEM[("memória<br/>compras, cartões<br/>e avisos")]
-            ROT[("data/<br/>rótulos para<br/>retreino")]
+        REG["📋 Area rules<br/>src/aplicacao/<br/>src/dominio/"]
+        subgraph Dados["Data"]
+            MOD[("modelos/<br/>trained model")]
+            MEM[("memory<br/>purchases, cards<br/>and alerts")]
+            ROT[("data/<br/>labels for<br/>retraining")]
         end
     end
 
@@ -163,52 +166,52 @@ flowchart TB
     SITE -->|"HTTP + X-Sessao"| API
     AUT -->|"POST /api/analisar"| API
     API --> NUC
-    NUC -->|"em segundo plano"| AUDI
-    NUC -->|"se pedir confirmação<br/>ou bloquear"| CAN
+    NUC -->|"in the background"| AUDI
+    NUC -->|"if it asks for confirmation<br/>or blocks"| CAN
     API --> REG
-    NUC -->|lê| MOD
-    REG -->|guarda| MEM
-    REG -->|acrescenta| ROT
-    AUDI -->|"sem identificadores"| WX
-    CAN -->|"sem identificadores"| WX
+    NUC -->|reads| MOD
+    REG -->|stores| MEM
+    REG -->|appends| ROT
+    AUDI -->|"no identifiers"| WX
+    CAN -->|"no identifiers"| WX
 ```
 
-Leia de cima para baixo:
+Read it from top to bottom:
 
-1. As quatro pessoas usam o **site**, e o site só fala com a **API**. O autorizador de cartões
-   simulado também manda compras direto para a API.
-2. A cada compra, a API **decide na hora** com o modelo treinado. Em paralelo, pede a
-   **auditoria da IA** e o **aviso ao associado**, que o Granite redige no watsonx.ai. Sem
-   credenciais, a auditoria roda no modo local e o aviso usa o modelo fixo.
-3. As **regras das áreas** (associado, filial e matriz) guardam compras, cartões e avisos em
-   memória, carregados de `data/` quando a API inicia, e acrescentam cada resposta do associado
-   aos rótulos para retreino. Essas regras não sabem onde os dados ficam (seção 2.2).
+1. The four kinds of users use the **website**, and the website only talks to the **API**. The
+   simulated card authorizer also sends purchases straight to the API.
+2. On every purchase, the API **decides on the spot** with the trained model. In parallel, it
+   requests the **AI audit** and the **member alert**, which Granite writes on watsonx.ai. Without
+   credentials, the audit runs in local mode and the alert uses the fixed template.
+3. The **area rules** (member, branch and headquarters) keep purchases, cards and alerts in
+   memory, loaded from `data/` when the API starts, and append every member answer to the labels
+   for retraining. These rules do not know where the data lives (section 2.2).
 
-### 2.2 Portas e adaptadores (as regras não dependem do armazenamento)
+### 2.2 Ports and adapters (the rules do not depend on storage)
 
-As regras do associado, da filial e da matriz conhecem só interfaces. Hoje o armazenamento é em
-memória; os rótulos para retreino vão para um arquivo. Trocar por um banco de dados (Issue #107,
-Postgres) é escrever um adaptador novo, sem mexer nas regras.
+The member, branch and headquarters rules only know interfaces. Today storage is in memory; the
+labels for retraining go to a file. Switching to a database (Issue #107, Postgres) means writing a
+new adapter, without touching the rules.
 
 ```mermaid
 flowchart LR
-    subgraph Entrada["Entrada"]
+    subgraph Entrada["Entry"]
         R1["src/api/rotas_associado.py"]
         R2["src/api/rotas_filial.py"]
         R3["src/api/rotas_matriz.py"]
         SS["src/api/sessao.py"]
     end
-    subgraph Nucleo["Regras (sem FastAPI, sem pandas)"]
-        AP["src/aplicacao/<br/>casos de uso: associado, filial,<br/>métricas da filial e da matriz"]
-        DO["src/dominio/<br/>entidades, regras puras, rótulos"]
+    subgraph Nucleo["Rules (no FastAPI, no pandas)"]
+        AP["src/aplicacao/<br/>use cases: member, branch,<br/>branch and headquarters metrics"]
+        DO["src/dominio/<br/>entities, pure rules, labels"]
         PO["src/portas/repositorios.py<br/>interfaces (Protocol)"]
     end
-    subgraph Saida["Adaptadores"]
-        ME["memoria/<br/>dicionários + lock"]
+    subgraph Saida["Adapters"]
+        ME["memoria/<br/>dictionaries + lock"]
         AR["arquivo/rotulos.py<br/>data/rotulos_retreino.csv"]
-        PG["postgres/<br/>futuro · #107"]
+        PG["postgres/<br/>future · #107"]
     end
-    CO["src/composicao.py<br/>único lugar que escolhe<br/>os adaptadores"]
+    CO["src/composicao.py<br/>the only place that picks<br/>the adapters"]
     Entrada --> AP --> DO
     AP --> PO
     ME -.-> PO
@@ -218,409 +221,416 @@ flowchart LR
     CO --> AR
 ```
 
-Um teste de arquitetura (`tests/test_dominio.py`) falha se algo em `src/dominio/` ou
-`src/portas/` importar FastAPI, pandas ou um adaptador.
+An architecture test (`tests/test_dominio.py`) fails if anything in `src/dominio/` or
+`src/portas/` imports FastAPI, pandas or an adapter.
 
-### 2.3 Estrutura de pastas
+### 2.3 Folder structure
 
 ```
-AGENTS.md            regras de trabalho do IBM Bob
-ESPECIFICACAO.md     contrato: dados, modelo, agente, API, auditoria, canal e as três áreas
-.bob/                modo personalizado do Bob (Auditor Sentinela)
+AGENTS.md            IBM Bob's working rules
+ESPECIFICACAO.md     contract: data, model, agent, API, audit, channel and the three areas
+.bob/                Bob's custom mode (Sentinela Auditor)
 src/
-  preparar_dados.py  CSV da Sicredi → parquet com as 16 colunas permitidas
-  treinar_modelo.py  regressão logística (jan–fev) → modelos/sentinela.joblib
-  agente.py          sinais, nota e decisão; avaliar_agente.py confere março
-  explicabilidade.py o que pesou na nota (coeficiente × valor padronizado)
-  api/               FastAPI: app, sessão, rotas do associado, da filial e da matriz
-  dominio/           entidades e regras puras (situação, saldo, rótulos)
-  aplicacao/         casos de uso do associado, da filial e das métricas
-  portas/            interfaces dos repositórios
-  adaptadores/       memória e arquivo de rótulos; composicao.py liga tudo
-  auditoria/         agente auditor: ferramentas, watsonx.ai, modo local, relatório
-  associado/         avisos, mensagem pelo Granite e chat
-  analisar_*.py      scripts de análise que gravam JSON em modelos/
-  exportar_retreino.py  rótulos → data/retreino.parquet
+  preparar_dados.py  Sicredi CSV → parquet with the 16 allowed columns
+  treinar_modelo.py  logistic regression (Jan–Feb) → modelos/sentinela.joblib
+  agente.py          signals, score and decision; avaliar_agente.py checks March
+  explicabilidade.py what drove the score (coefficient × standardized value)
+  api/               FastAPI: app, session, member, branch and headquarters routes
+  dominio/           entities and pure rules (status, balance, labels)
+  aplicacao/         member, branch and metrics use cases
+  portas/            repository interfaces
+  adaptadores/       memory and label file; composicao.py wires everything
+  auditoria/         auditor agent: tools, watsonx.ai, local mode, report
+  associado/         alerts, Granite-written message and chat
+  analisar_*.py      analysis scripts that write JSON to modelos/
+  exportar_retreino.py  labels → data/retreino.parquet
 web/
-  app/               páginas: entrar/, associado/, filial/, matriz/
-  components/        componentes por área e comuns/
-  lib/               cliente da API, tipos, textos, sessão, mocks
-  styles/sicredi.scss  identidade visual da Sicredi
-tests/               pytest; test_conformidade_*.py são a régua de "pronto"
-modelos/             modelo treinado e resultados das análises (versionados)
-docs/                arquitetura, decisões, avaliação, análise exploratória, privacidade, imagens
-data/                dados sintéticos da Sicredi (CSV comprimido, dicionário, parquet)
+  app/               pages: entrar/, associado/, filial/, matriz/
+  components/        components per area and comuns/ (shared)
+  lib/               API client, types, texts, session, mocks
+  styles/sicredi.scss  Sicredi visual identity
+tests/               pytest; test_conformidade_*.py are the "done" bar
+modelos/             trained model and analysis results (versioned)
+docs/                architecture, decisions, evaluation, exploratory analysis, privacy, images
+data/                Sicredi synthetic data (compressed CSV, data dictionary, parquet)
 ```
 
-### 2.4 Tecnologias
+### 2.4 Technologies
 
-| Camada | Tecnologia | Para quê |
+| Layer | Technology | Used for |
 | --- | --- | --- |
-| Dados e modelo | Python 3.14, pandas, scikit-learn | Preparar a base, treinar e avaliar a regressão logística |
-| IA generativa | IBM watsonx.ai, IBM Granite (`ibm/granite-4-h-small`) | Auditoria com ferramentas, aviso ao associado e chat |
-| API | FastAPI, Uvicorn | Decisão em milissegundos, sessão e rotas das três áreas |
-| Site | Next.js 16, React 19, IBM Carbon, identidade Sicredi (Exo 2 e Nunito) | App do associado (celular) e áreas da agência e da matriz (desktop) |
-| Qualidade | pytest, Black, Ruff, Vitest, ESLint, TypeScript, GitHub Actions | Portão de qualidade em todo Pull Request |
-| Desenvolvimento | IBM Bob | Planejamento, detalhamento e execução das Issues |
+| Data and model | Python 3.14, pandas, scikit-learn | Preparing the dataset, training and evaluating the logistic regression |
+| Generative AI | IBM watsonx.ai, IBM Granite (`ibm/granite-4-h-small`) | Audit with tools, member alert and chat |
+| API | FastAPI, Uvicorn | Millisecond decisions, session and the routes of the three areas |
+| Website | Next.js 16, React 19, IBM Carbon, Sicredi identity (Exo 2 and Nunito) | Member app (mobile) and the branch and headquarters areas (desktop) |
+| Quality | pytest, Black, Ruff, Vitest, ESLint, TypeScript, GitHub Actions | Quality gate on every Pull Request |
+| Development | IBM Bob | Planning, detailing and carrying out the Issues |
 
-As escolhas estão registradas em 17 decisões de arquitetura ([docs/decisoes.md](docs/decisoes.md)).
+The choices are recorded in 17 architecture decisions ([docs/decisoes.md](docs/decisoes.md), in
+Portuguese).
 
 ---
 
-## 3. Fluxos
+## 3. Flows
 
-### 3.1 Uma compra suspeita, do começo ao fim
+### 3.1 A suspicious purchase, from start to finish
 
 ```mermaid
 sequenceDiagram
-    actor A as Associado
-    participant S as Site
+    actor A as Member
+    participant S as Website
     participant API as API
-    participant N as Núcleo
-    participant T as Auditoria (paralelo)
+    participant N as Core
+    participant T as Audit (parallel)
     participant W as watsonx.ai
-    participant C as Canal do associado
-    actor F as Auditor da agência
+    participant C as Member channel
+    actor F as Branch auditor
 
-    A->>S: Simular compra
+    A->>S: Simulate a purchase
     S->>API: POST /api/associado/compras
-    API->>N: sinais, nota e decisão
-    N-->>API: BLOQUEAR (≈1,5 ms)
-    API->>C: cria o aviso com o modelo fixo
-    API-->>S: compra BLOQUEADA + id do aviso
-    API->>T: auditar em segundo plano
-    T->>W: chat com 5 ferramentas
-    W-->>T: relatório em JSON
-    C->>W: redigir o aviso (segundo plano)
-    W-->>C: texto do Granite
-    Note over C: só substitui o modelo fixo<br/>se passar nas regras contra golpe
-    A->>S: "Não fui eu"
+    API->>N: signals, score and decision
+    N-->>API: BLOQUEAR / block (≈1.5 ms)
+    API->>C: creates the alert from the fixed template
+    API-->>S: purchase BLOQUEADA (blocked) + alert id
+    API->>T: audit in the background
+    T->>W: chat with 5 tools
+    W-->>T: JSON report
+    C->>W: write the alert (background)
+    W-->>C: Granite's text
+    Note over C: only replaces the fixed template<br/>if it passes the anti-scam rules
+    A->>S: "Não fui eu" (it wasn't me)
     S->>API: POST /api/notificacoes/{id}/resposta
-    API->>API: compra continua bloqueada<br/>e vira rótulo "fraude"
-    F->>S: abre a fila da agência
+    API->>API: purchase stays blocked<br/>and becomes a "fraud" label
+    F->>S: opens the branch queue
     S->>API: GET /api/filial/compras/{id}
-    API-->>S: sinais, o que pesou, parecer da IA,<br/>resposta do associado
+    API-->>S: signals, what drove the score, AI opinion,<br/>member's answer
 ```
 
-### 3.2 As situações de uma compra
+### 3.2 The statuses of a purchase
+
+The status names are the values used by the system: `APROVADA` (approved), `AGUARDANDO`
+(waiting for the member), `BLOQUEADA` (blocked) and `CONTESTADA` (disputed).
 
 ```mermaid
 stateDiagram-v2
-    [*] --> APROVADA: decisão APROVAR
-    [*] --> AGUARDANDO: decisão PEDIR_CONFIRMACAO
-    [*] --> BLOQUEADA: decisão BLOQUEAR
-    AGUARDANDO --> APROVADA: associado responde "fui eu"
-    AGUARDANDO --> BLOQUEADA: associado responde "não fui eu"
-    AGUARDANDO --> BLOQUEADA: auditor bloqueia
-    BLOQUEADA --> APROVADA: auditor bloqueou e associado responde "fui eu"
-    APROVADA --> CONTESTADA: "Não reconheço esta compra" (bloqueia o cartão)
+    [*] --> APROVADA: decision APROVAR (approve)
+    [*] --> AGUARDANDO: decision PEDIR_CONFIRMACAO (ask)
+    [*] --> BLOQUEADA: decision BLOQUEAR (block)
+    AGUARDANDO --> APROVADA: member answers "it was me"
+    AGUARDANDO --> BLOQUEADA: member answers "it wasn't me"
+    AGUARDANDO --> BLOQUEADA: auditor blocks
+    BLOQUEADA --> APROVADA: auditor blocked and member answers "it was me"
+    APROVADA --> CONTESTADA: "I don't recognize this purchase" (blocks the card)
 ```
 
-- **Saldo e limite:** só compras simuladas que viram `APROVADA` mexem neles (débito desconta o
-  saldo; crédito consome o limite), uma única vez. A contestação devolve o valor.
-- **Bloqueio do Sentinela:** fica bloqueado mesmo se o associado disser "fui eu"; o caso vai para
-  a agência.
+- **Balance and limit:** only simulated purchases that become `APROVADA` change them (debit
+  deducts from the balance; credit uses the limit), exactly once. A dispute returns the amount.
+- **Sentinela's block:** it stays blocked even if the member says "it was me"; the case goes to
+  the branch.
 
-### 3.3 O auditor bloqueia e a liberação automática
+### 3.3 The auditor blocks, and the automatic release
 
 ```mermaid
 sequenceDiagram
     actor F as Auditor
     participant API as API
-    actor A as Associado
-    F->>API: POST /api/filial/compras/{id}/bloqueio (nota opcional)
-    API-->>F: BLOQUEADA · "Bloqueada por Rafael Moura"
-    Note over A: vê "Bloqueada por Analista da agência"<br/>e o motivo genérico
-    alt associado responde "fui eu"
-        A->>API: resposta "sim"
-        API->>API: compra volta a APROVADA (saldo uma vez)<br/>bloqueio conta como "liberado depois"
-    else associado responde "não fui eu"
-        A->>API: resposta "nao"
-        API->>API: continua BLOQUEADA<br/>bloqueio conta como "correto"
+    actor A as Member
+    F->>API: POST /api/filial/compras/{id}/bloqueio (optional note)
+    API-->>F: BLOQUEADA · "Blocked by Rafael Moura"
+    Note over A: sees "Blocked by a branch analyst"<br/>and the generic reason
+    alt member answers "it was me"
+        A->>API: answer "sim" (yes)
+        API->>API: purchase goes back to APROVADA (balance once)<br/>block counts as "released later"
+    else member answers "it wasn't me"
+        A->>API: answer "nao" (no)
+        API->>API: stays BLOQUEADA<br/>block counts as "correct"
     end
 ```
 
-### 3.4 O aviso ao associado
+### 3.4 The alert to the member
 
 ```mermaid
 flowchart TD
-    A["Compra pede confirmação ou é bloqueada"] --> B["Aviso nasce com o<br/>modelo fixo (na hora)"]
-    B --> C["Granite redige um texto melhor<br/>em segundo plano"]
-    C --> D{"Passa nas<br/>regras?"}
-    REG["Regras contra golpe:<br/>começa com 'Sicredi:'<br/>até 160 caracteres<br/>sem link<br/>não pede senha nem código<br/>só o valor, a data e a hora reais"] -.- D
-    D -->|sim| E["Texto do Granite substitui o fixo<br/>(se o aviso ainda espera resposta)"]
-    D -->|não| F["Fica o modelo fixo"]
+    A["Purchase asks for confirmation or is blocked"] --> B["Alert is created from the<br/>fixed template (right away)"]
+    B --> C["Granite writes a better text<br/>in the background"]
+    C --> D{"Passes the<br/>rules?"}
+    REG["Anti-scam rules:<br/>starts with 'Sicredi:'<br/>up to 160 characters<br/>no links<br/>never asks for a password or code<br/>only the real amount, date and time"] -.- D
+    D -->|yes| E["Granite's text replaces the fixed one<br/>(if the alert is still waiting)"]
+    D -->|no| F["The fixed template stays"]
 ```
 
-### 3.5 Do retorno do associado ao retreino
+### 3.5 From the member's answer to retraining
 
 ```mermaid
 flowchart LR
-    R1["'Não fui eu'"] --> F["rótulo: fraude"]
-    R2["'Fui eu'"] --> L["rótulo: legítima"]
-    R3["'Não reconheço'<br/>compra aprovada"] --> F2["rótulo: fraude<br/>que o modelo deixou passar"]
-    R4["bloqueio do auditor<br/>sem resposta"] --> N["sem rótulo"]
-    F & L & F2 & N --> CSV[("data/rotulos_retreino.csv<br/>só acréscimo · sem identificadores<br/>com as 11 variáveis que o modelo viu")]
-    CSV --> EXP["python -m src.exportar_retreino"] --> PQ[("data/retreino.parquet<br/>pronto para treinar")]
+    R1["'Não fui eu'<br/>(it wasn't me)"] --> F["label: fraud"]
+    R2["'Fui eu'<br/>(it was me)"] --> L["label: legitimate"]
+    R3["'Não reconheço'<br/>(I don't recognize it)<br/>approved purchase"] --> F2["label: fraud<br/>the model let through"]
+    R4["auditor block<br/>with no answer"] --> N["no label"]
+    F & L & F2 & N --> CSV[("data/rotulos_retreino.csv<br/>append-only · no identifiers<br/>with the 11 variables the model saw")]
+    CSV --> EXP["python -m src.exportar_retreino"] --> PQ[("data/retreino.parquet<br/>ready for training")]
 ```
 
-O retreino em si fica fora desta entrega: o modelo campeão não muda.
+Retraining itself is outside this delivery: the champion model does not change.
 
 ---
 
-## 4. As áreas do site
+## 4. The areas of the website
 
-### 4.1 Associado (celular)
+### 4.1 Member (mobile)
 
-| Tela | O que tem |
+| Screen | What it has |
 | --- | --- |
-| Início | Saldo, limite disponível, cartões, atalhos, avisos pendentes e as últimas compras |
-| Simular compra | Três cenários prontos (compra comum, madrugada online, várias seguidas) e o formulário completo |
-| "Foi você?" | Mensagem do Sicredi, valor, quando, cartão e os botões "Fui eu" e "Não fui eu" |
-| Detalhe da compra | Situação, quem bloqueou, quando e o motivo genérico; "Não reconheço esta compra" nas aprovadas |
-| Extrato | Compras agrupadas por mês, com filtros por situação |
-| Chat | Perguntas sobre gastos e compras bloqueadas, respondidas pelo Granite; "Conversar com gerente" (simulado) |
+| Home | Balance, available limit, cards, shortcuts, pending alerts and the latest purchases |
+| Simulate a purchase | Three ready-made scenarios (regular purchase, late-night online, many in a row) and the full form |
+| "Foi você?" (Was it you?) | Message from Sicredi, amount, when, card, and the "Fui eu" (it was me) and "Não fui eu" (it wasn't me) buttons |
+| Purchase details | Status, who blocked it, when and the generic reason; "Não reconheço esta compra" (I don't recognize this purchase) on approved ones |
+| Statement | Purchases grouped by month, with status filters |
+| Chat | Questions about spending and blocked purchases, answered by Granite; "Conversar com gerente" (talk to a manager, simulated) |
 
-| Extrato | Chat com o Granite |
+| Statement | Chat with Granite |
 | --- | --- |
-| ![Extrato do associado agrupado por mês](docs/imagens/telas/06-associado-extrato.png) | ![Chat do associado com resposta do IBM Granite](docs/imagens/telas/07-associado-chat.png) |
+| ![Member statement grouped by month](docs/imagens/telas/06-associado-extrato.png) | ![Member chat with an answer from IBM Granite](docs/imagens/telas/07-associado-chat.png) |
 
-### 4.2 Agência: auditor e gerente (desktop)
+### 4.2 Branch: auditor and manager (desktop)
 
-O auditor vê a fila só da própria agência, ordenada pela nota. No painel da compra estão os
-sinais, o que pesou na nota, a explicação, o parecer da IA, a resposta do associado e o histórico
-agregado. Ele pode bloquear uma compra que ainda espera o associado.
+The auditor sees only their own branch's queue, sorted by score. The purchase panel shows the
+signals, what drove the score, the explanation, the AI opinion, the member's answer and the
+aggregated history. The auditor can block a purchase that is still waiting for the member.
 
-![Auditor bloqueia uma compra que aguarda o associado](docs/imagens/telas/09-filial-bloqueio.png)
+![Auditor blocks a purchase that is waiting for the member](docs/imagens/telas/09-filial-bloqueio.png)
 
-O gerente acompanha a agência: decisões por tipo de compra, acerto do modelo pelas respostas dos
-associados, fraudes que o modelo aprovou (contestações) e os bloqueios de cada auditor.
+The manager follows the branch: decisions by purchase type, model accuracy based on the members'
+answers, frauds the model approved (disputes) and each auditor's blocks.
 
-![Painel do gerente da agência](docs/imagens/telas/10-gerente-painel.png)
+![Branch manager panel](docs/imagens/telas/10-gerente-painel.png)
 
-### 4.3 Matriz (desktop)
+### 4.3 Headquarters (desktop)
 
-A matriz soma as agências, compara uma com a outra e mostra o modelo em toda a base de teste
-(veja a imagem em [Veja funcionando](#veja-funcionando)).
+Headquarters adds up the branches, compares them and shows the model on the whole test set (see
+the image in [See it working](#see-it-working)).
 
-### 4.4 Desempenho e Como funciona
+### 4.4 Performance and How it works
 
-| Desempenho | Como funciona |
+| Performance | How it works |
 | --- | --- |
-| ![Página de desempenho: indicadores, modelo e IA lado a lado e valor protegido](docs/imagens/telas/12-desempenho.png) | ![Página como funciona: os quatro passos e os 9 sinais](docs/imagens/telas/13-como-funciona.png) |
+| ![Performance page: indicators, model and AI side by side, and protected value](docs/imagens/telas/12-desempenho.png) | ![How it works page: the four steps and the 9 signals](docs/imagens/telas/13-como-funciona.png) |
 
 ---
 
-## 5. Os dados
+## 5. The data
 
-### 5.1 A base
+### 5.1 The dataset
 
-A Sicredi forneceu uma base sintética de compras com cartão de 2025: **160.000 compras e 146
-fraudes (0,09%)**, com 297 colunas. O rótulo é `feedback_label`; a coluna `fraud` tem erros
-sistemáticos e não é usada. A base recebida difere da descrita nas orientações (900.000 linhas e
-900 fraudes), e **todas as fraudes estão entre janeiro e março**.
+Sicredi provided a synthetic dataset of card purchases from 2025: **160,000 purchases and 146
+frauds (0.09%)**, with 297 columns. The label is `feedback_label`; the `fraud` column has
+systematic errors and is not used. The dataset we received differs from the one described in the
+guidelines (900,000 rows and 900 frauds), and **all frauds are between January and March**.
 
-![Fraudes por mês: só janeiro, fevereiro e março têm fraudes](docs/imagens/graficos/fraudes_por_mes.png)
+![Frauds per month: only January, February and March have frauds](docs/imagens/graficos/fraudes_por_mes.png)
 
-![Fraudes por hora: todas de madrugada](docs/imagens/graficos/fraudes_por_hora.png)
+![Frauds per hour: all of them late at night](docs/imagens/graficos/fraudes_por_hora.png)
 
-- **Todas** as 146 fraudes são de madrugada (0h a 4h); 124 foram no crédito e 135 sem cartão
-  presente.
-- Detalhes, com estatísticas por variável: [docs/analise-exploratoria.md](docs/analise-exploratoria.md).
+- **All** 146 frauds happen late at night (midnight to 4 a.m.); 124 were on credit and 135
+  card-not-present.
+- Details, with statistics per variable: [docs/analise-exploratoria.md](docs/analise-exploratoria.md)
+  (in Portuguese).
 
-### 5.2 O que entra e o que nunca entra
+### 5.2 What goes in and what never goes in
 
 ```mermaid
 flowchart TD
-    CSV[("CSV da Sicredi<br/>297 colunas")] --> P["src/preparar_dados.py"]
-    P --> PQ[("transacoes_preparadas.parquet<br/>16 colunas")]
-    P -. descarta .-> X["🚫 Vazamento<br/>fraud_score, visa/mc_fraud_score,<br/>decision, transaction_status,<br/>action_code, reason_code, alert_id,<br/>dispute_*, fdz_*, oob_*, fraud"]
+    CSV[("Sicredi CSV<br/>297 columns")] --> P["src/preparar_dados.py"]
+    P --> PQ[("transacoes_preparadas.parquet<br/>16 columns")]
+    P -. drops .-> X["🚫 Leakage<br/>fraud_score, visa/mc_fraud_score,<br/>decision, transaction_status,<br/>action_code, reason_code, alert_id,<br/>dispute_*, fdz_*, oob_*, fraud"]
 ```
 
-As colunas descartadas entregariam a resposta ou só existem depois da decisão. A coluna
-`decision` (approve/deny) é um campo sintético que o dicionário não documenta como a decisão de
-um sistema real, e todo "deny" nela é fraude; por isso ela não é usada nem como comparação.
+The dropped columns would give the answer away or only exist after the decision. The `decision`
+column (approve/deny) is a synthetic field that the data dictionary does not document as the
+decision of a real system, and every "deny" in it is a fraud; that is why it is not used, not even
+as a comparison.
 
 ---
 
 ## 6. Machine learning
 
-### 6.1 O pipeline
+### 6.1 The pipeline
 
 ```mermaid
 flowchart TD
-    A[("CSV")] --> B["preparar_dados.py<br/>16 colunas, variáveis derivadas"]
+    A[("CSV")] --> B["preparar_dados.py<br/>16 columns, derived variables"]
     B --> C[("parquet")]
-    C --> D["treinar_modelo.py<br/>treino: jan–fev (25.923 compras, 92 fraudes)"]
-    D --> E[("modelos/sentinela.joblib<br/>imputer → scaler → regressão logística")]
-    E --> F["agente.py<br/>sinais + nota + decisão"]
-    C --> G["avaliar_agente.py<br/>teste: março (13.608, 54 fraudes)"]
+    C --> D["treinar_modelo.py<br/>training: Jan–Feb (25,923 purchases, 92 frauds)"]
+    D --> E[("modelos/sentinela.joblib<br/>imputer → scaler → logistic regression")]
+    E --> F["agente.py<br/>signals + score + decision"]
+    C --> G["avaliar_agente.py<br/>test: March (13,608, 54 frauds)"]
     F --> G
     G --> H[("modelos/*.json")]
     E --> I["avaliar_rigor.py · analisar_custos.py<br/>analisar_dados.py · avaliar_ia.py"]
     I --> H
 ```
 
-### 6.2 As 11 variáveis do modelo
+### 6.2 The model's 11 variables
 
-| Variável | O que é |
+| Variable | What it is |
 | --- | --- |
-| `valor` | Valor da compra em reais |
-| `hora` | Hora do dia (0 a 23) |
-| `madrugada` | 1 se a compra foi antes das 5h |
-| `credito` | 1 se foi no crédito |
-| `nao_presente` | 1 se o cartão não estava presente (compra online) |
-| `ip_pais_desconhecido` | 1 se o IP não tem país identificado |
-| `vel_cartao_terminal_1h` | Usos do cartão em terminais na última hora |
-| `qtd_transacoes_cartao_1min` | Compras do cartão no último minuto |
-| `qtd_token_carteira_3m` | Usos da carteira digital em 3 meses |
-| `dist_terminal_anterior_km` | Distância do terminal da compra anterior |
-| `risco_estabelecimento` | Risco do estabelecimento (0 a 100) |
+| `valor` | Purchase amount in reais |
+| `hora` | Hour of the day (0 to 23) |
+| `madrugada` | 1 if the purchase was before 5 a.m. |
+| `credito` | 1 if it was on credit |
+| `nao_presente` | 1 if the card was not present (online purchase) |
+| `ip_pais_desconhecido` | 1 if the IP has no identified country |
+| `vel_cartao_terminal_1h` | Card uses at terminals in the last hour |
+| `qtd_transacoes_cartao_1min` | Card purchases in the last minute |
+| `qtd_token_carteira_3m` | Digital wallet uses in 3 months |
+| `dist_terminal_anterior_km` | Distance from the previous purchase's terminal |
+| `risco_estabelecimento` | Merchant risk (0 to 100) |
 
-### 6.3 Os 9 sinais de alerta
+### 6.3 The 9 warning signals
 
-Regras simples e explicáveis, calculadas antes da nota:
+Simple, explainable rules, computed before the score:
 
-| Sinal | Dispara quando |
+| Signal | Fires when |
 | --- | --- |
-| Uso acelerado em terminais | Cartão usado 10 vezes ou mais em terminais na última hora |
-| Rajada no último minuto | 5 compras ou mais do cartão no último minuto |
-| Carteira digital muito usada | 30 usos ou mais do token em 3 meses |
-| Salto geográfico | Terminal a mais de 100 km do anterior |
-| Madrugada | Compra entre 0h e 4h |
-| Valor alto | Valor acima de R$ 150 |
-| Crédito sem cartão presente | Compra online no crédito |
-| IP de país desconhecido | Endereço IP sem país identificado |
-| Estabelecimento de risco | Risco do estabelecimento de 40 ou mais |
+| Fast use at terminals | Card used 10 times or more at terminals in the last hour |
+| Burst in the last minute | 5 or more card purchases in the last minute |
+| Heavily used digital wallet | 30 or more token uses in 3 months |
+| Geographic jump | Terminal more than 100 km from the previous one |
+| Late night | Purchase between midnight and 4 a.m. |
+| High amount | Amount above R$ 150 |
+| Credit, card not present | Online purchase on credit |
+| Unknown IP country | IP address with no identified country |
+| Risky merchant | Merchant risk of 40 or more |
 
-![Os 9 sinais: quanto disparam nas fraudes e nas compras legítimas](docs/imagens/graficos/sinais.png)
+![The 9 signals: how often they fire on frauds and on legitimate purchases](docs/imagens/graficos/sinais.png)
 
-Os três sinais de velocidade aparecem em mais de 90% das fraudes e em quase nenhuma compra
-legítima. Madrugada e crédito sem cartão aparecem em todas ou quase todas as fraudes, mas também
-em muitas compras normais; sozinhos não bastam.
+The three speed signals show up in more than 90% of frauds and in almost no legitimate purchase.
+Late night and credit without the card show up in all or almost all frauds, but also in many
+normal purchases; on their own they are not enough.
 
-### 6.4 O modelo: regressão logística
+### 6.4 The model: logistic regression
 
-O modelo é um pipeline de três passos: preenche vazios (`imputer`), padroniza as variáveis
-(`scaler`) e aplica a **regressão logística**, que dá a probabilidade de fraude. A nota é essa
-probabilidade em escala de 0 a 100. A escolha (ADR-003): ela empatou com um gradient boosting e
-explica a nota variável por variável.
+The model is a three-step pipeline: it fills in missing values (`imputer`), standardizes the
+variables (`scaler`) and applies the **logistic regression**, which gives the probability of
+fraud. The score is that probability on a 0 to 100 scale. Why this model (ADR-003): it tied with
+a gradient boosting model and it explains the score variable by variable.
 
-![Coeficientes da regressão logística](docs/imagens/graficos/coeficientes.png)
+![Logistic regression coefficients](docs/imagens/graficos/coeficientes.png)
 
-As variáveis de velocidade e a distância entre terminais são as que mais aumentam o risco.
+The speed variables and the distance between terminals are the ones that raise the risk the most.
 
-### 6.5 Da nota à decisão
+### 6.5 From score to decision
 
 ```mermaid
 flowchart TD
-    N["Nota de 0 a 100<br/>+ sinais disparados"] --> B{"nota ≥ 70<br/>ou IP de país desconhecido?"}
-    B -->|sim| BL["⛔ BLOQUEAR<br/>e avisar o associado"]
-    B -->|não| C{"nota ≥ 30<br/>ou 3 sinais ou mais?"}
-    C -->|sim| PC["⚠️ PEDIR CONFIRMAÇÃO<br/>'Foi você?'"]
-    C -->|não| AP["✅ APROVAR"]
+    N["Score from 0 to 100<br/>+ signals fired"] --> B{"score ≥ 70<br/>or unknown IP country?"}
+    B -->|yes| BL["⛔ BLOCK<br/>and alert the member"]
+    B -->|no| C{"score ≥ 30<br/>or 3 or more signals?"}
+    C -->|yes| PC["⚠️ ASK FOR CONFIRMATION<br/>'Was it you?'"]
+    C -->|no| AP["✅ APPROVE"]
 ```
 
-A regra dos 3 sinais é uma margem de segurança: em março, ela gerou os 159 pedidos de confirmação
-(nenhuma fraude entre eles), para quando os dados reais não forem tão separáveis.
+The 3-signal rule is a safety margin: in March it produced the 159 confirmation requests (no fraud
+among them), for when real data is not as separable.
 
-### 6.6 O que pesou na nota
+### 6.6 What drove the score
 
-Para cada compra, a contribuição de cada variável é `coeficiente × valor padronizado`; a soma das
-contribuições mais o intercepto é o log-odds da nota. O auditor vê exatamente o que empurrou a
-nota para cima (vermelho) ou para baixo (verde), e a IA usa a mesma informação como ferramenta.
+For each purchase, each variable's contribution is `coefficient × standardized value`; the sum of
+the contributions plus the intercept is the log-odds of the score. The auditor sees exactly what
+pushed the score up (red) or down (green), and the AI uses the same information as a tool.
 
-### 6.7 Avaliação com rigor
+### 6.7 Rigorous evaluation
 
-Tudo em [docs/avaliacao.md](docs/avaliacao.md), gerado por `python -m src.avaliar_rigor` e
-`python -m src.analisar_custos`.
+Everything is in [docs/avaliacao.md](docs/avaliacao.md) (in Portuguese), generated by
+`python -m src.avaliar_rigor` and `python -m src.analisar_custos`.
 
-- **Validação temporal** em duas janelas (jan → fev e jan–fev → mar): PR-AUC 1,00 nas duas.
-- **Bootstrap** com 1.000 reamostras: recall e precisão de 100% em todas.
-- **Comparação de abordagens:**
+- **Temporal validation** on two windows (Jan → Feb and Jan–Feb → Mar): PR-AUC 1.00 on both.
+- **Bootstrap** with 1,000 resamples: 100% recall and precision on all of them.
+- **Comparison of approaches:**
 
-![Abordagens comparadas: só regras, só o modelo e gradient boosting](docs/imagens/graficos/abordagens.png)
+![Approaches compared: rules only, model only and gradient boosting](docs/imagens/graficos/abordagens.png)
 
-- **Ablação:** tirar qualquer variável sozinha não muda nada; tirar as três de velocidade juntas
-  derruba a PR-AUC para 0,861. Elas carregam o sinal.
+- **Ablation:** removing any single variable changes nothing; removing the three speed variables
+  together drops PR-AUC to 0.861. They carry the signal.
 
-![Ablação das variáveis](docs/imagens/graficos/ablacao.png)
+![Variable ablation](docs/imagens/graficos/ablacao.png)
 
-- **Calibração:** Brier 0,000007. As 13.554 compras legítimas têm nota abaixo de 10; as 54
-  fraudes, acima de 70.
+- **Calibration:** Brier 0.000007. The 13,554 legitimate purchases score below 10; the 54
+  frauds, above 70.
 
-![Calibração da nota](docs/imagens/graficos/calibracao.png)
+![Score calibration](docs/imagens/graficos/calibracao.png)
 
-- **Nota de corte:** de 5 a 70, as 54 fraudes ficam acima do corte com só 54 alertas do modelo.
+- **Cut-off score:** from 5 to 70, the 54 frauds stay above the cut-off with only 54 model alerts.
 
-![Curva da nota de corte](docs/imagens/graficos/curva_de_corte.png)
+![Cut-off score curve](docs/imagens/graficos/curva_de_corte.png)
 
 ---
 
-## 7. A auditoria por IA
+## 7. The AI audit
 
-### 7.1 Como o agente auditor trabalha
+### 7.1 How the auditor agent works
 
 ```mermaid
 sequenceDiagram
     participant API as API
-    participant AG as Agente auditor
+    participant AG as Auditor agent
     participant W as watsonx.ai (Granite)
-    participant FE as Ferramentas
-    API->>AG: compra + análise do modelo
-    AG->>W: instruções + dados da compra (sem ids)
-    loop até 6 rodadas, no máximo 30 s
-        W-->>AG: pede uma ferramenta
-        AG->>FE: executa
-        FE-->>AG: resultado (sem identificadores)
-        AG->>W: resultado da ferramenta
+    participant FE as Tools
+    API->>AG: purchase + model analysis
+    AG->>W: instructions + purchase data (no ids)
+    loop up to 6 rounds, 30 s at most
+        W-->>AG: asks for a tool
+        AG->>FE: runs it
+        FE-->>AG: result (no identifiers)
+        AG->>W: tool result
     end
-    W-->>AG: relatório em JSON
-    AG->>AG: valida o JSON e calcula o parecer
+    W-->>AG: JSON report
+    AG->>AG: validates the JSON and computes the opinion
     AG-->>API: CONFIRMA · DIVERGE · INCONCLUSIVO
 ```
 
-| Ferramenta | O que devolve |
+| Tool | What it returns |
 | --- | --- |
-| `sinais_da_transacao` | Sinais disparados e campos vazios da compra |
-| `contribuicoes_da_nota` | Variáveis que mais aumentaram ou diminuíram a nota |
-| `historico_do_cartao` | Resumo das últimas compras do mesmo cartão |
-| `perfil_do_cliente` | Padrão de gasto do cliente antes desta compra |
-| `perfil_do_estabelecimento` | Padrão das compras no mesmo estabelecimento |
+| `sinais_da_transacao` | Signals fired and empty fields of the purchase |
+| `contribuicoes_da_nota` | Variables that most raised or lowered the score |
+| `historico_do_cartao` | Summary of the same card's latest purchases |
+| `perfil_do_cliente` | The customer's spending pattern before this purchase |
+| `perfil_do_estabelecimento` | The pattern of purchases at the same merchant |
 
-O relatório traz o risco segundo a IA (baixo, suspeito ou alto), a confiança, a explicação, as
-evidências a favor e contra e os dados que faltaram. O **parecer** compara o risco da IA com a
-decisão do modelo: confirma, diverge ou é inconclusivo (sem risco ou com confiança baixa). Sem
-credenciais ou se o watsonx.ai falhar, o **modo local** aplica a regra dos sinais e nada para.
+The report has the risk according to the AI (low, suspicious or high), the confidence, the
+explanation, the evidence for and against and the missing data. The **opinion** compares the AI's
+risk with the model's decision: it confirms (`CONFIRMA`), diverges (`DIVERGE`) or is inconclusive
+(`INCONCLUSIVO`, with no risk or low confidence). Without credentials, or if watsonx.ai fails, the
+**local mode** applies the signal rule and nothing stops.
 
-### 7.2 Por que o modelo decide e a IA audita
+### 7.2 Why the model decides and the AI audits
 
-Em 254 compras de março (as 54 fraudes e 200 legítimas), todas auditadas pelo watsonx.ai:
+On 254 March purchases (the 54 frauds and 200 legitimate ones), all audited by watsonx.ai:
 
-![Modelo contra IA: alertas, precisão e tempo](docs/imagens/graficos/ia_contra_modelo.png)
+![Model versus AI: alerts, precision and time](docs/imagens/graficos/ia_contra_modelo.png)
 
-As duas acham as 54 fraudes, mas a IA sozinha alerta mais que o dobro e é mil vezes mais lenta.
-Uma compra com cartão precisa de resposta em milissegundos: o modelo decide e a IA audita
-(ADR-012). A IA concorda com 88,9% dos bloqueios e com 100% dos pedidos de confirmação.
+Both find the 54 frauds, but the AI alone raises more than twice as many alerts and is a thousand
+times slower. A card purchase needs an answer in milliseconds: the model decides and the AI audits
+(ADR-012). The AI agrees with 88.9% of the blocks and with 100% of the confirmation requests.
 
 ---
 
 ## 8. API
 
-Documentação interativa em http://localhost:8000/docs. Contrato completo na
-[ESPECIFICACAO.md](ESPECIFICACAO.md), seções 12 a 17.
+Interactive documentation at http://localhost:8000/docs. The full contract is in
+[ESPECIFICACAO.md](ESPECIFICACAO.md) (in Portuguese), sections 12 to 17.
 
-| Grupo | Rotas |
+| Group | Routes |
 | --- | --- |
-| Núcleo | `GET /api/saude` · `POST /api/analisar` · `GET /api/fila` · `GET /api/transacoes/{id}` · `GET /api/metricas` |
-| Auditoria | `POST /api/transacoes/{id}/auditoria` · `GET /api/auditorias/{id}` |
-| Avisos | `GET /api/notificacoes` · `GET /api/notificacoes/{id}` · `POST /api/notificacoes/{id}/resposta` |
-| Sessão | `GET /api/sessao/perfis` · `POST /api/sessao` (devolve o token do cabeçalho `X-Sessao`) |
-| Associado | `GET /api/associado/inicio` · `GET /api/associado/extrato` · `GET /api/associado/compras/{id}` · `POST /api/associado/compras` · `POST /api/associado/compras/{id}/contestacao` · `POST /api/associado/chat` · `POST /api/associado/chat/gerente` |
-| Filial | `GET /api/filial/fila` · `GET /api/filial/compras/{id}` · `POST /api/filial/compras/{id}/bloqueio` · `GET /api/filial/metricas` |
-| Matriz | `GET /api/matriz/metricas` |
+| Core | `GET /api/saude` · `POST /api/analisar` · `GET /api/fila` · `GET /api/transacoes/{id}` · `GET /api/metricas` |
+| Audit | `POST /api/transacoes/{id}/auditoria` · `GET /api/auditorias/{id}` |
+| Alerts | `GET /api/notificacoes` · `GET /api/notificacoes/{id}` · `POST /api/notificacoes/{id}/resposta` |
+| Session | `GET /api/sessao/perfis` · `POST /api/sessao` (returns the token for the `X-Sessao` header) |
+| Member | `GET /api/associado/inicio` · `GET /api/associado/extrato` · `GET /api/associado/compras/{id}` · `POST /api/associado/compras` · `POST /api/associado/compras/{id}/contestacao` · `POST /api/associado/chat` · `POST /api/associado/chat/gerente` |
+| Branch | `GET /api/filial/fila` · `GET /api/filial/compras/{id}` · `POST /api/filial/compras/{id}/bloqueio` · `GET /api/filial/metricas` |
+| Headquarters | `GET /api/matriz/metricas` |
 
-Exemplo, decisão de uma compra:
+Example, the decision on a purchase:
 
 ```bash
 curl -s -X POST localhost:8000/api/analisar -H 'Content-Type: application/json' \
@@ -631,37 +641,37 @@ curl -s -X POST localhost:8000/api/analisar -H 'Content-Type: application/json' 
 
 ---
 
-## 9. Privacidade e segurança
+## 9. Privacy and security
 
 ```mermaid
 flowchart LR
-    subgraph Local["Na máquina"]
-        B[("Base com ids de cartão,<br/>cliente e estabelecimento")]
-        F["Ferramentas e regras"]
+    subgraph Local["On the machine"]
+        B[("Dataset with card,<br/>customer and merchant ids")]
+        F["Tools and rules"]
     end
     subgraph Nuvem["IBM watsonx.ai"]
         G["Granite"]
     end
     B --> F
-    F -->|"só valores, sinais,<br/>contribuições e agregados"| G
-    F -. "nunca: ids, nome,<br/>rótulo, coluna decision" .-x G
+    F -->|"only values, signals,<br/>contributions and aggregates"| G
+    F -. "never: ids, name,<br/>label, decision column" .-x G
 ```
 
-| Perfil | Vê | Não vê |
+| Profile | Sees | Does not see |
 | --- | --- | --- |
-| Associado | As próprias compras, com motivo genérico; "Analista da agência" quando um auditor bloqueou | Sinais, nota, parecer da IA e o nome do auditor |
-| Auditor | A fila da agência com nome abreviado e final do cartão, o detalhe técnico e o histórico agregado | Saldo, extrato e nome completo do associado; outras agências |
-| Gerente | O mesmo que o auditor, mais as métricas da agência | Outras agências |
-| Matriz | Os números de todas as agências | A fila e o detalhe das compras |
+| Member | Their own purchases, with a generic reason; "Branch analyst" when an auditor blocked one | Signals, score, AI opinion and the auditor's name |
+| Auditor | The branch queue with shortened name and last card digits, the technical details and the aggregated history | The member's balance, statement and full name; other branches |
+| Manager | The same as the auditor, plus the branch metrics | Other branches |
+| Headquarters | The numbers of every branch | The queue and the purchase details |
 
-- **Regras contra golpe** em toda mensagem ao associado: começa com "Sicredi:", até 160
-  caracteres, sem link, nunca pede senha, código ou dados do cartão.
-- **Credenciais** só no `.env`, que não vai para o Git e que o Bob não pode ler.
-- Detalhes em [docs/privacidade.md](docs/privacidade.md).
+- **Anti-scam rules** on every message to the member: starts with "Sicredi:", up to 160
+  characters, no links, never asks for a password, code or card details.
+- **Credentials** only in `.env`, which does not go into Git and which Bob cannot read.
+- Details in [docs/privacidade.md](docs/privacidade.md) (in Portuguese).
 
 ---
 
-## 10. Como rodar em detalhes
+## 10. Running it in detail
 
 ### 10.1 watsonx.ai
 
@@ -669,56 +679,56 @@ flowchart LR
 cp .env.example .env
 ```
 
-Preencha no `.env`:
+Fill in `.env`:
 
-| Variável | O que é |
+| Variable | What it is |
 | --- | --- |
-| `WATSONX_APIKEY` | API key do IBM Cloud |
-| `WATSONX_PROJECT_ID` | ID do projeto no watsonx.ai |
-| `WATSONX_URL` | URL da região (por exemplo, `https://us-south.ml.cloud.ibm.com`) |
+| `WATSONX_APIKEY` | IBM Cloud API key |
+| `WATSONX_PROJECT_ID` | Project ID on watsonx.ai |
+| `WATSONX_URL` | Region URL (for example, `https://us-south.ml.cloud.ibm.com`) |
 | `WATSONX_MODELO` | `ibm/granite-4-h-small` |
 
-Confira em http://localhost:8000/api/saude: `"auditoria": "watsonx"` quando o `.env` foi lido;
-`"local"` quando não foi.
+Check http://localhost:8000/api/saude: `"auditoria": "watsonx"` when `.env` was read; `"local"`
+when it was not.
 
-### 10.2 Perfis para entrar (sem senha)
+### 10.2 Profiles to sign in with (no password)
 
-| Agência | Gerente | Auditores | Associados |
+| Branch | Manager | Auditors | Members |
 | --- | --- | --- | --- |
 | Centro | Helena Castro | Rafael Moura, Júlia Prates | Ana Souza, Bruno Teixeira, Carla Mendes, Diego Prado, Elisa Rocha |
 | Norte | Marcos Viana | Tiago Nunes, Paula Reis | Carlos Lima, Fernanda Alves, Gustavo Pires, Isabela Costa, João Martins |
-| Matriz | Sofia Andrade (diretoria) | — | — |
+| Headquarters | Sofia Andrade (board) | — | — |
 
-Os nomes, saldos e agências são fictícios; cada associado está ligado a um cliente real de março
-da base, para ter extrato e histórico.
+Names, balances and branches are fictional; each member is linked to a real March customer from
+the dataset, so they have a statement and a history.
 
-### 10.3 Outras formas de rodar
+### 10.3 Other ways to run it
 
 ```bash
-cd web && NEXT_PUBLIC_USAR_MOCK=1 npm run dev       # site sem a API, com dados de exemplo
-cd web && npm run build && npx next start -p 3000  # site em modo de produção
+cd web && NEXT_PUBLIC_USAR_MOCK=1 npm run dev       # website without the API, with sample data
+cd web && npm run build && npx next start -p 3000  # website in production mode
 ```
 
-O estado (compras simuladas, avisos, bloqueios) fica em memória: reiniciar a API volta tudo ao
-começo. Os rótulos para retreino ficam em `data/rotulos_retreino.csv`.
+State (simulated purchases, alerts, blocks) lives in memory: restarting the API resets
+everything. The labels for retraining are kept in `data/rotulos_retreino.csv`.
 
 ### 10.4 Scripts
 
 ```bash
 python -m src.preparar_dados      # CSV → data/transacoes_preparadas.parquet
-                                  # (antes: gunzip -k data/case_transacoes_cartoes_sintetico_900k.csv.gz)
-python -m src.treinar_modelo      # modelos/sentinela.joblib e metricas.json
-python -m src.avaliar_agente      # confere os números de março
-python -m src.analisar_dados      # modelos/eda.json e docs/analise-exploratoria.md
+                                  # (first: gunzip -k data/case_transacoes_cartoes_sintetico_900k.csv.gz)
+python -m src.treinar_modelo      # modelos/sentinela.joblib and metricas.json
+python -m src.avaliar_agente      # checks the March numbers
+python -m src.analisar_dados      # modelos/eda.json and docs/analise-exploratoria.md
 python -m src.avaliar_rigor       # modelos/avaliacao_rigorosa.json
 python -m src.analisar_custos     # modelos/custos.json
-python -m src.avaliar_ia          # modelos/ia_contra_modelo.json (precisa do .env; ~30 min)
-python -m src.exportar_retreino   # data/retreino.parquet a partir dos rótulos
+python -m src.avaliar_ia          # modelos/ia_contra_modelo.json (needs .env; ~30 min)
+python -m src.exportar_retreino   # data/retreino.parquet from the labels
 ```
 
 ---
 
-## 11. Qualidade e testes
+## 11. Quality and tests
 
 ```bash
 python -m black --check . && python -m ruff check . && python -m pytest -q
@@ -726,66 +736,72 @@ python -m src.avaliar_agente
 cd web && npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-- **473 testes Python** e **99 testes do site**, rodados pelo CI "Qualidade" (GitHub Actions) em
-  todo Pull Request.
-- **Testes de conformidade** (`tests/test_conformidade_nucleo.py` e
-  `tests/test_conformidade_api.py`): a régua de "pronto". Conferem os números exatos do modelo, as
-  colunas proibidas, as bordas da decisão, a reprodutibilidade e o contrato da API.
-- **Testes de contrato** das áreas do associado, da filial e da matriz
+- **473 Python tests** and **99 website tests**, run by the "Qualidade" (Quality) CI on GitHub
+  Actions on every Pull Request.
+- **Conformance tests** (`tests/test_conformidade_nucleo.py` and
+  `tests/test_conformidade_api.py`): the "done" bar. They check the model's exact numbers, the
+  forbidden columns, the decision boundaries, reproducibility and the API contract.
+- **Contract tests** for the member, branch and headquarters areas
   (`tests/test_contrato_refatoracao.py`).
 
 ```mermaid
 flowchart TD
-    I["Issue"] --> B["branch"] --> C["código + testes"] --> P["portão local"] --> PR["Pull Request"] --> CI{"CI 'Qualidade'"}
-    CI -->|verde| M["merge"]
-    CI -->|vermelho| C
+    I["Issue"] --> B["branch"] --> C["code + tests"] --> P["local gate"] --> PR["Pull Request"] --> CI{"CI 'Qualidade'"}
+    CI -->|green| M["merge"]
+    CI -->|red| C
 ```
 
 ---
 
-## 12. Como usamos o IBM Bob
+## 12. How we used IBM Bob
 
-O IBM Bob foi o planejador e o executor do projeto. Planejamos a arquitetura e o backlog com ele,
-detalhamos cada Issue com ele e cada integrante executou as suas no modo Agent, sempre a partir
-dos mesmos arquivos de contexto:
+IBM Bob was the project's planner and executor. We planned the architecture and the backlog with
+it, detailed every Issue with it, and each team member carried out their Issues in Agent mode,
+always starting from the same context files:
 
-- **[`AGENTS.md`](AGENTS.md):** o protocolo de 9 passos por Issue, padrões de código, privacidade e
-  quando parar e perguntar.
-- **[`ESPECIFICACAO.md`](ESPECIFICACAO.md):** o contrato com os números exatos.
-- **[`docs/backlog.md`](docs/backlog.md):** cada Issue com arquivos permitidos e critérios de
-  aceite.
-- **`.bobignore`:** impede o Bob de abrir os dados e as credenciais.
-- **`.bob/custom_modes.yaml`:** o modo "Auditor Sentinela", que roda o portão sem editar nada.
+- **[`AGENTS.md`](AGENTS.md):** the 9-step protocol per Issue, coding standards, privacy and
+  when to stop and ask.
+- **[`ESPECIFICACAO.md`](ESPECIFICACAO.md):** the contract with the exact numbers.
+- **[`docs/backlog.md`](docs/backlog.md):** every Issue with its allowed files and acceptance
+  criteria.
+- **`.bobignore`:** keeps Bob from opening the data and the credentials.
+- **`.bob/custom_modes.yaml`:** the "Auditor Sentinela" (Sentinela Auditor) mode, which runs the
+  quality gate without editing anything.
 
-Os testes de conformidade, que o Bob é proibido de alterar, dizem quando uma Issue está pronta.
+The conformance tests, which Bob is not allowed to change, tell when an Issue is done.
 
----
-
-## 13. Limites e próximos passos
-
-- **Dados sintéticos e muito separáveis.** O modelo treinou com só 92 fraudes; o 54 de 54 vem da
-  base, não de um modelo excepcional. Com dados reais, os números seriam menores.
-- **Base diferente da descrita.** 160.000 linhas e 146 fraudes, contra 900.000 e 900 nas
-  orientações; fraudes só entre janeiro e março.
-- **Simulações.** O app do associado, o login e a conversa com o gerente são simulados; em
-  produção, o aviso iria por SMS ou push.
-- **Estado em memória.** Reiniciar a API apaga compras simuladas, avisos e bloqueios.
-
-Próximos passos: banco de dados por um adaptador novo (Issue #107), retreino periódico com os
-rótulos coletados, monitoramento de deriva e integração com um canal real de aviso.
+These files are written in Portuguese.
 
 ---
 
-## 14. Mapa da documentação
+## 13. Limits and next steps
 
-| Arquivo | Conteúdo |
+- **Synthetic, highly separable data.** The model was trained on only 92 frauds; the 54 of 54
+  comes from the dataset, not from an exceptional model. With real data, the numbers would be
+  lower.
+- **A different dataset from the one described.** 160,000 rows and 146 frauds, against 900,000
+  and 900 in the guidelines; frauds only between January and March.
+- **Simulations.** The member app, the login and the conversation with the manager are simulated;
+  in production, the alert would go by SMS or push notification.
+- **In-memory state.** Restarting the API erases simulated purchases, alerts and blocks.
+
+Next steps: a database through a new adapter (Issue #107), periodic retraining with the collected
+labels, drift monitoring and integration with a real alert channel.
+
+---
+
+## 14. Documentation map
+
+The documents below are written in Portuguese.
+
+| File | Contents |
 | --- | --- |
-| [ESPECIFICACAO.md](ESPECIFICACAO.md) | Contrato: dados, modelo, agente, API, auditoria, canal e as três áreas |
-| [docs/arquitetura.md](docs/arquitetura.md) | Contêineres e o fluxo de uma compra suspeita |
-| [docs/decisoes.md](docs/decisoes.md) | As 17 decisões de arquitetura (ADRs) |
-| [docs/analise-exploratoria.md](docs/analise-exploratoria.md) | O que os dados mostram |
-| [docs/avaliacao.md](docs/avaliacao.md) | Janelas temporais, bootstrap, abordagens, ablação, calibração e custo |
-| [docs/privacidade.md](docs/privacidade.md) | O que o Sentinela lê, o que vai para a IA e o que cada perfil vê |
-| [docs/requisitos.md](docs/requisitos.md) | O que o desafio pede e como cada item é atendido |
-| [docs/backlog.md](docs/backlog.md) | Issues, donos e critérios de aceite |
-| [docs/prototipo/index.html](docs/prototipo/index.html) | Protótipo de alta fidelidade do visual |
+| [ESPECIFICACAO.md](ESPECIFICACAO.md) | Contract: data, model, agent, API, audit, channel and the three areas |
+| [docs/arquitetura.md](docs/arquitetura.md) | Containers and the flow of a suspicious purchase |
+| [docs/decisoes.md](docs/decisoes.md) | The 17 architecture decisions (ADRs) |
+| [docs/analise-exploratoria.md](docs/analise-exploratoria.md) | What the data shows |
+| [docs/avaliacao.md](docs/avaliacao.md) | Temporal windows, bootstrap, approaches, ablation, calibration and cost |
+| [docs/privacidade.md](docs/privacidade.md) | What Sentinela reads, what goes to the AI and what each profile sees |
+| [docs/requisitos.md](docs/requisitos.md) | What the challenge asks for and how each item is met |
+| [docs/backlog.md](docs/backlog.md) | Issues, owners and acceptance criteria |
+| [docs/prototipo/index.html](docs/prototipo/index.html) | High-fidelity prototype of the visual design |

@@ -362,7 +362,8 @@ export const PRIVACIDADE_COMO = [
 ];
 
 // --- Issue #91: identidade, molduras e entrada ---
-export const ALT_LOGO = "Sicredi";
+export const MARCA = "Sentinela";
+export const MARCA_SELO = "protótipo";
 export const ENTRAR_TITULO = "Quem está entrando?";
 export const ENTRAR_LEGENDA =
   "Acesso simulado, sem senha. Escolha uma pessoa para ver o Sentinela pelo lado dela.";

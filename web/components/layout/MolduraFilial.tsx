@@ -11,7 +11,6 @@ import GuardaSessao from "@/components/layout/GuardaSessao";
 import { iniciais, sair } from "@/lib/sessao";
 import type { Papel } from "@/lib/tipos";
 import {
-  ALT_LOGO,
   NAV_COMO_FUNCIONA,
   NAV_DESEMPENHO,
   NAV_FILA,
@@ -21,6 +20,7 @@ import {
   ROTULOS_PAPEL,
   SAIR,
 } from "@/lib/textos";
+import { Marca } from "@/components/comuns/Marca";
 
 const LINKS: Record<Exclude<Papel, "associado">, { href: string; rotulo: string }[]> = {
   auditor: [
@@ -55,8 +55,7 @@ export default function MolduraFilial({ children }: { children: React.ReactNode 
       {(sessao) => (
         <div className="sc-filial">
           <aside className="sc-filial__lado">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="sc-filial__logo" src="/logo-sicredi.png" alt={ALT_LOGO} />
+            <Marca className="sc-filial__logo" />
             <div className="sc-filial__agencia">{sessao.perfil.filial.nome}</div>
             <nav aria-label={ROTULO_NAV_FILIAL} style={{ display: "contents" }}>
               {linksDoPapel(sessao.perfil.papel).map(({ href, rotulo }) => (

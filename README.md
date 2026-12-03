@@ -2,6 +2,13 @@
 
 **Sicredi Challenge · IBM SkillsBuild AI Experiential Learning Lab · team Loucurada pela IDE II**
 
+> [!NOTE]
+> **Academic prototype, not an official Sicredi product.** Sentinela was built by students for the
+> IBM SkillsBuild AI Lab challenge proposed by Sicredi. It is not affiliated with, endorsed by or
+> used by Sicredi or IBM. The app screens imitate a bank app only to demonstrate the flow; they
+> are not a real service and never ask for passwords or card data. All data is synthetic.
+> "Sicredi", "IBM", "watsonx" and "Granite" are trademarks of their respective owners.
+
 Sentinela follows every card purchase from start to finish:
 
 1. **Decides on the spot.** It computes 9 warning signals and a 0–100 risk score with a logistic

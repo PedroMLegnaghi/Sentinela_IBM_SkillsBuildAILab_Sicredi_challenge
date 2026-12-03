@@ -15,7 +15,6 @@ import ItemCompra from "@/components/associado/ItemCompra";
 import EstadoErro from "@/components/comuns/EstadoErro";
 import { formatarDiaHora, formatarMoeda, formatarTipo } from "@/lib/formatacao";
 import {
-  ALT_LOGO,
   ATALHO_CHAT,
   ATALHO_EM_BREVE,
   ATALHO_EXTRATO,
@@ -38,6 +37,7 @@ import {
   ULTIMAS_COMPRAS,
   VER_EXTRATO,
 } from "@/lib/textos";
+import { Marca } from "@/components/comuns/Marca";
 
 export default function PaginaInicio() {
   const router = useRouter();
@@ -51,8 +51,7 @@ export default function PaginaInicio() {
     <>
       <header className="sc-topo-verde">
         <div className="sc-linha">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-sicredi-branco.png" alt={ALT_LOGO} />
+          <Marca clara />
           <button
             type="button"
             className="sc-topo-verde__sair"

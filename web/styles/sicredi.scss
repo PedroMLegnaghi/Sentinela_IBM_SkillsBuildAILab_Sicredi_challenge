@@ -274,9 +274,9 @@ h3,
   }
   &__logo {
     display: block;
-    width: 200px;
-    height: auto;
     margin: 0 auto 28px;
+    font-size: 2.25rem;
+    text-align: center;
   }
   &__folha {
     background: var(--sc-branco);
@@ -374,10 +374,8 @@ h3,
   border-radius: 0 0 26px 26px;
   margin: 0 -16px;
 
-  img {
-    display: block;
-    height: 26px;
-    width: auto;
+  .sc-marca {
+    font-size: 1.375rem;
   }
   &__ola {
     font-family: var(--fonte-titulo), Calibri, Arial, sans-serif;
@@ -432,10 +430,9 @@ h3,
     height: 100vh;
   }
   &__logo {
-    height: 34px;
-    width: auto;
     margin: 0 6px 4px;
     align-self: flex-start;
+    font-size: 1.5rem;
   }
   &__agencia {
     font-size: 0.8125rem;
@@ -1206,4 +1203,26 @@ h3,
   font-weight: 700;
   padding: 11px 10px;
   border-bottom: 1px solid var(--sc-borda);
+}
+
+// Marca textual do Sentinela (no lugar do logo da Sicredi: protótipo sem vínculo oficial)
+.sc-marca {
+  font-family: var(--fonte-titulo), Calibri, Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--sc-verde-escuro);
+  display: block;
+
+  &--clara {
+    color: #fff;
+  }
+  &__selo {
+    display: block;
+    font-family: var(--fonte-texto), Calibri, Arial, sans-serif;
+    font-weight: 600;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
 }

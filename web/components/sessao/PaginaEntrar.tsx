@@ -11,7 +11,6 @@ import { guardarSessao, iniciais, inicioDoPapel } from "@/lib/sessao";
 import type { Papel, Perfil } from "@/lib/tipos";
 import EstadoErro from "@/components/comuns/EstadoErro";
 import {
-  ALT_LOGO,
   CARREGANDO,
   ENTRANDO,
   ENTRAR_BOTAO,
@@ -20,6 +19,7 @@ import {
   GRUPOS_PAPEL,
   ROTULOS_PAPEL,
 } from "@/lib/textos";
+import { Marca } from "@/components/comuns/Marca";
 
 const ORDEM_PAPEIS: Papel[] = ["associado", "auditor", "gerente", "matriz"];
 
@@ -62,8 +62,7 @@ export default function PaginaEntrar() {
   return (
     <main className="sc-entrar">
       <div className="sc-entrar__caixa">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="sc-entrar__logo" src="/logo-sicredi-branco.png" alt={ALT_LOGO} />
+        <Marca clara className="sc-entrar__logo" />
         <div className="sc-entrar__folha">
           <h1 style={{ fontSize: "1.375rem" }}>{ENTRAR_TITULO}</h1>
           <p className="sc-apoio" style={{ marginTop: 4 }}>

@@ -7,7 +7,7 @@ import DetalheCompra from "@/components/associado/DetalheCompra";
 // A página depende da sessão no navegador (Issue #91): fora da validação de navegação instantânea.
 export const instant = false;
 
-export const metadata = { title: "Compra · Sicredi" };
+export const metadata = { title: "Compra · Sentinela" };
 
 export default async function Pagina({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

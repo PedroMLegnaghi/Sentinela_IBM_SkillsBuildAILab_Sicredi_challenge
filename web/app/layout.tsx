@@ -20,7 +20,7 @@ const fonteTexto = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Sentinela · Sicredi",
+  title: "Sentinela · protótipo do Desafio Sicredi",
   description:
     "Sentinela: agente antifraude para compras com cartão. Protótipo do IBM SkillsBuild AI Lab, Desafio Sicredi.",
 };
